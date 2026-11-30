@@ -67,12 +67,13 @@ static void menu_draw_header_callback(GContext *ctx, const Layer *cell_layer, ui
 
   // Section header text
   graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE(GColorBlack, GColorWhite));
-  GRect text_frame = GRect(6, 0, bounds.size.w - 12, bounds.size.h - 2);
+  int header_pad = PBL_IF_ROUND_ELSE(18, 6);
+  GRect text_frame = GRect(header_pad, 0, bounds.size.w - (header_pad * 2), bounds.size.h - 2);
   graphics_draw_text(ctx, sec->title,
                      fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD),
                      text_frame,
                      GTextOverflowModeTrailingEllipsis,
-                     GTextAlignmentLeft,
+                     PBL_IF_ROUND_ELSE(GTextAlignmentCenter, GTextAlignmentLeft),
                      NULL);
 }
 
@@ -92,22 +93,25 @@ static void menu_draw_row_callback(GContext *ctx, const Layer *cell_layer, MenuI
     graphics_context_set_fill_color(ctx, bg_color);
     graphics_fill_rect(ctx, bounds, 0, GCornerNone);
 
+    int action_pad = PBL_IF_ROUND_ELSE(16, 8);
+    GTextAlignment align = PBL_IF_ROUND_ELSE(GTextAlignmentCenter, GTextAlignmentLeft);
+
     graphics_context_set_text_color(ctx, title_color);
-    GRect title_rect = GRect(8, 1, bounds.size.w - 16, 22);
+    GRect title_rect = GRect(action_pad, 1, bounds.size.w - (action_pad * 2), 22);
     graphics_draw_text(ctx, "+ Take Voice Note",
                        fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD),
                        title_rect,
                        GTextOverflowModeTrailingEllipsis,
-                       GTextAlignmentLeft,
+                       align,
                        NULL);
 
     graphics_context_set_text_color(ctx, sub_color);
-    GRect sub_rect = GRect(8, 22, bounds.size.w - 16, 18);
+    GRect sub_rect = GRect(action_pad, 22, bounds.size.w - (action_pad * 2), 18);
     graphics_draw_text(ctx, "Tap to record memo",
                        fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD),
                        sub_rect,
                        GTextOverflowModeTrailingEllipsis,
-                       GTextAlignmentLeft,
+                       align,
                        NULL);
     return;
   }
@@ -145,30 +149,33 @@ static void menu_draw_row_callback(GContext *ctx, const Layer *cell_layer, MenuI
     snprintf(time_str, sizeof(time_str), "Note");
   }
 
+  int note_pad = PBL_IF_ROUND_ELSE(22, 8);
+  GTextAlignment note_align = PBL_IF_ROUND_ELSE(GTextAlignmentCenter, GTextAlignmentLeft);
+
   // Draw prominent time header
   graphics_context_set_text_color(ctx, time_color);
-  GRect time_rect = GRect(8, 0, bounds.size.w - 16, 22);
+  GRect time_rect = GRect(note_pad, 0, bounds.size.w - (note_pad * 2), 22);
   graphics_draw_text(ctx, time_str,
                      fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD),
                      time_rect,
                      GTextOverflowModeTrailingEllipsis,
-                     GTextAlignmentLeft,
+                     note_align,
                      NULL);
 
   // Draw 2-line prominent note text in bold high-contrast font
   graphics_context_set_text_color(ctx, text_color);
-  GRect text_rect = GRect(8, 20, bounds.size.w - 16, bounds.size.h - 22);
+  GRect text_rect = GRect(note_pad, 20, bounds.size.w - (note_pad * 2), bounds.size.h - 22);
   graphics_draw_text(ctx, note->text,
                      fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD),
                      text_rect,
                      GTextOverflowModeTrailingEllipsis,
-                     GTextAlignmentLeft,
+                     note_align,
                      NULL);
 
   // Subtle bottom border between note rows when unhighlighted
   if (!is_highlighted) {
     graphics_context_set_stroke_color(ctx, PBL_IF_COLOR_ELSE(GColorLightGray, GColorBlack));
-    graphics_draw_line(ctx, GPoint(8, bounds.size.h - 1), GPoint(bounds.size.w - 8, bounds.size.h - 1));
+    graphics_draw_line(ctx, GPoint(note_pad, bounds.size.h - 1), GPoint(bounds.size.w - note_pad, bounds.size.h - 1));
   }
 }
 
